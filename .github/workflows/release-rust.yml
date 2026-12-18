@@ -145,7 +145,7 @@ jobs:
               "bins": " ".join(bins),
               "artifact": artifact,
               "smoke_bin": smoke,
-              "matrix": json.dumps(matrix, separators=(",", ":")),
+              "matrix": json.dumps({"include": matrix}, separators=(",", ":")),
           }
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               for k, v in out.items():
