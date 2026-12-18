@@ -1,0 +1,382 @@
+name: Release Rust binary (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0); must exist for workflow_dispatch"
+        required: true
+        type: string
+      package-dir:
+        description: "Directory containing the crate Cargo.toml"
+        required: false
+        type: string
+        default: "."
+      package:
+        description: "Cargo package name (optional; required for workspace members)"
+        required: false
+        type: string
+        default: ""
+      artifact-name:
+        description: "Base archive name (defaults to the single binary name, or package name when multiple)"
+        required: false
+        type: string
+        default: ""
+      linux-libc:
+        description: "Linux libc: musl (default, static) or gnu"
+        required: false
+        type: string
+        default: "musl"
+      verify-version:
+        description: "Require tag == v<Cargo.toml package version>"
+        required: false
+        type: boolean
+        default: true
+      verify-changelog:
+        description: "Require a CHANGELOG.md section for the version"
+        required: false
+        type: boolean
+        default: false
+      publish:
+        description: "Publish/update the GitHub Release (false = build-only dry run)"
+        required: false
+        type: boolean
+        default: true
+      smoke-test:
+        description: "Run the native packaged binary (--version/--help) after packaging"
+        required: false
+        type: boolean
+        default: true
+      retention-days:
+        description: "Artifact retention days between build and release"
+        required: false
+        type: number
+        default: 1
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_RELEASE_DEBUG: "false"
+  CARGO_PROFILE_RELEASE_STRIP: "symbols"
+  CARGO_TARGET_DIR: target-release
+
+jobs:
+  meta:
+    name: verify release metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      bins: ${{ steps.meta.outputs.bins }}
+      artifact: ${{ steps.meta.outputs.artifact }}
+      smoke_bin: ${{ steps.meta.outputs.smoke_bin }}
+      matrix: ${{ steps.meta.outputs.matrix }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Compute metadata and target matrix
+        id: meta
+        env:
+          TAG: ${{ inputs.tag }}
+          PKG_DIR: ${{ inputs.package-dir }}
+          PACKAGE: ${{ inputs.package }}
+          ARTIFACT_NAME: ${{ inputs.artifact-name }}
+          LINUX_LIBC: ${{ inputs.linux-libc }}
+          VERIFY_VERSION: ${{ inputs.verify-version }}
+          VERIFY_CHANGELOG: ${{ inputs.verify-changelog }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, sys, tomllib
+
+          tag = os.environ["TAG"].strip()
+          if not tag:
+              sys.exit("inputs.tag is required")
+          pkg_dir = os.environ.get("PKG_DIR", ".").strip() or "."
+          manifest = pathlib.Path(pkg_dir) / "Cargo.toml"
+          if not manifest.is_file():
+              sys.exit(f"missing {manifest}")
+          data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+          pkg = data.get("package")
+          if not isinstance(pkg, dict):
+              sys.exit(f"{manifest} has no [package] section (point package-dir at a crate manifest)")
+          name = pkg.get("name")
+          version = pkg.get("version")
+          if not name or not version:
+              sys.exit(f"{manifest} is missing package name/version")
+          pkg_in = os.environ.get("PACKAGE", "").strip()
+          if pkg_in and pkg_in != name:
+              sys.exit(f"package input {pkg_in!r} does not match {name!r} in {manifest}")
+          bins = [b["name"] for b in data.get("bin", []) if isinstance(b, dict) and b.get("name")]
+          if not bins:
+              bins = [name]
+          if os.environ.get("VERIFY_VERSION", "true").lower() == "true" and tag != f"v{version}":
+              sys.exit(f"tag {tag} does not match Cargo.toml version {version} (expected v{version})")
+          if os.environ.get("VERIFY_CHANGELOG", "false").lower() == "true":
+              cl = pathlib.Path("CHANGELOG.md")
+              if not cl.is_file():
+                  sys.exit("CHANGELOG.md is missing")
+              text = cl.read_text(encoding="utf-8")
+              pat = rf"(?m)^##\s+\[?{re.escape(version)}\]?(?:\s|$|[-—])"
+              if not re.search(pat, text):
+                  sys.exit(f"CHANGELOG.md has no section for {version}")
+          artifact = os.environ.get("ARTIFACT_NAME", "").strip() or (bins[0] if len(bins) == 1 else name)
+          smoke = artifact if artifact in bins else bins[0]
+          libc = os.environ.get("LINUX_LIBC", "musl").strip().lower() or "musl"
+          if libc not in ("musl", "gnu"):
+              sys.exit(f"linux-libc must be musl or gnu, got {libc!r}")
+          matrix = [
+              {"name": "linux-x64", "os": "ubuntu-latest", "targets": f"x86_64-unknown-linux-{libc}", "libc": libc},
+              {"name": "linux-arm64", "os": "ubuntu-24.04-arm", "targets": f"aarch64-unknown-linux-{libc}", "libc": libc},
+              {"name": "macos", "os": "macos-latest", "targets": "aarch64-apple-darwin x86_64-apple-darwin", "libc": ""},
+              {"name": "windows-x64", "os": "windows-latest", "targets": "x86_64-pc-windows-msvc", "libc": ""},
+          ]
+          out = {
+              "tag": tag,
+              "version": version,
+              "bins": " ".join(bins),
+              "artifact": artifact,
+              "smoke_bin": smoke,
+              "matrix": json.dumps(matrix, separators=(",", ":")),
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              for k, v in out.items():
+                  fh.write(f"{k}={v}\n")
+          print(json.dumps(out, indent=2))
+          PY
+
+  build:
+    name: build ${{ matrix.name }}
+    needs: meta
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.meta.outputs.matrix) }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+
+      - name: Install Rust targets
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup target add ${{ matrix.targets }}
+
+      - name: Cache cargo and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target-release
+          key: ${{ runner.os }}-${{ matrix.name }}-${{ inputs.linux-libc }}-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.name }}-${{ inputs.linux-libc }}-
+
+      - name: Install musl toolchain
+        if: matrix.libc == 'musl'
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y musl-tools
+          target="${{ matrix.targets }}"
+          mangled="${target//-/_}"
+          upper="$(printf '%s' "$mangled" | tr '[:lower:]' '[:upper:]')"
+          echo "CC_${mangled}=musl-gcc" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_${upper}_LINKER=musl-gcc" >> "$GITHUB_ENV"
+
+      - name: Build and package
+        shell: bash
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+          BINS: ${{ needs.meta.outputs.bins }}
+          ARTIFACT: ${{ needs.meta.outputs.artifact }}
+          PKG_DIR: ${{ inputs.package-dir }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for target in ${{ matrix.targets }}; do
+            args=(--manifest-path "$PKG_DIR/Cargo.toml" --locked --release --target "$target" --bins)
+            if [ -n "$PACKAGE" ]; then
+              args+=(-p "$PACKAGE")
+            fi
+            cargo build "${args[@]}"
+            pkgdir="pkg-$target"
+            rm -rf "$pkgdir"
+            mkdir -p "$pkgdir"
+            for bin in $BINS; do
+              exe="$CARGO_TARGET_DIR/$target/release/$bin"
+              case "$target" in
+                *windows*) exe="${exe}.exe" ;;
+              esac
+              if [ ! -f "$exe" ]; then
+                echo "missing built binary: $exe" >&2
+                exit 1
+              fi
+              cp "$exe" "$pkgdir/"
+              chmod +x "$pkgdir/$(basename "$exe")" 2>/dev/null || true
+            done
+            shopt -s nullglob
+            for f in LICENSE LICENSE-* README.md SKILL.md; do
+              if [ -f "$PKG_DIR/$f" ]; then
+                cp "$PKG_DIR/$f" "$pkgdir/"
+              elif [ "$PKG_DIR" != "." ] && [ -f "$f" ]; then
+                cp "$f" "$pkgdir/"
+              fi
+            done
+            tar -czf "dist/${ARTIFACT}-${TAG}-${target}.tar.gz" -C "$pkgdir" .
+            echo "packaged ${ARTIFACT}-${TAG}-${target}.tar.gz"
+          done
+
+      - name: Smoke test native packaged binary
+        if: inputs.smoke-test
+        shell: bash
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+          ARTIFACT: ${{ needs.meta.outputs.artifact }}
+          SMOKE_BIN: ${{ needs.meta.outputs.smoke_bin }}
+          LIBC: ${{ matrix.libc }}
+        run: |
+          set -euo pipefail
+          case "${RUNNER_OS}:${RUNNER_ARCH}:${LIBC}" in
+            Linux:X64:musl) native="x86_64-unknown-linux-musl" ;;
+            Linux:ARM64:musl) native="aarch64-unknown-linux-musl" ;;
+            Linux:X64:gnu) native="x86_64-unknown-linux-gnu" ;;
+            Linux:ARM64:gnu) native="aarch64-unknown-linux-gnu" ;;
+            macOS:ARM64:) native="aarch64-apple-darwin" ;;
+            macOS:X64:) native="x86_64-apple-darwin" ;;
+            Windows:X64:) native="x86_64-pc-windows-msvc" ;;
+            *) native="" ;;
+          esac
+          ran=0
+          for target in ${{ matrix.targets }}; do
+            if [ "$target" != "$native" ]; then
+              echo "skipping smoke test for non-native target $target"
+              continue
+            fi
+            dir="smoke-$target"
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            tar -xzf "dist/${ARTIFACT}-${TAG}-${target}.tar.gz" -C "$dir"
+            exe="$dir/$SMOKE_BIN"
+            case "$target" in
+              *windows*) exe="${exe}.exe" ;;
+            esac
+            if "$exe" --version >/dev/null 2>&1 || "$exe" --help >/dev/null 2>&1; then
+              echo "smoke ok: $exe"
+              ran=1
+            else
+              echo "smoke failed: $exe" >&2
+              exit 1
+            fi
+          done
+          if [ "$ran" -ne 1 ]; then
+            echo "no native target smoke-tested on this runner" >&2
+            exit 1
+          fi
+
+      - name: Upload platform artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days }}
+
+  release:
+    name: publish release
+    needs: [meta, build]
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.meta.outputs.tag }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      ARTIFACT: ${{ needs.meta.outputs.artifact }}
+      BINS: ${{ needs.meta.outputs.bins }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum ./*.tar.gz | awk '{ file = $2; sub(/^\.\//, "", file); print $1 "  " file }' | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Build release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$VERSION" > section.md <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1]
+          p = pathlib.Path("CHANGELOG.md")
+          if not p.is_file():
+              sys.exit(0)
+          lines = p.read_text(encoding="utf-8").splitlines()
+          pat = re.compile(rf"^##\s+\[?{re.escape(version)}\]?(?:\s|$|[-—])")
+          start = next((i for i, line in enumerate(lines) if pat.match(line)), None)
+          if start is None:
+              sys.exit(0)
+          out = [lines[start]]
+          for line in lines[start + 1:]:
+              if line.startswith("## "):
+                  break
+              out.append(line)
+          print("\n".join(out).strip())
+          PY
+          if [ ! -s section.md ]; then
+            printf '## %s\n\nSee commit history and compare view for changes.\n' "$TAG" > section.md
+          fi
+          {
+            cat section.md
+            printf '\n## Install\n\nDownload the archive matching your platform from the Assets below, extract it, and put the binary on your `PATH`. Verify downloads with `SHA256SUMS`.\n\nBinaries included: `%s`\n' "$BINS"
+            if [ -f scripts/install.sh ]; then
+              printf '\n```sh\ncurl -fsSL https://raw.githubusercontent.com/%s/main/scripts/install.sh | sh\n```\n' "$GITHUB_REPOSITORY"
+            fi
+            if [ -f SKILL.md ]; then
+              printf '\nOr install as an agent skill:\n\n```sh\nnpx skills add %s\n```\n' "$GITHUB_REPOSITORY"
+            fi
+          } > notes.md
+          cat notes.md
+
+      - name: Publish release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.tar.gz dist/SHA256SUMS --clobber
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" dist/*.tar.gz dist/SHA256SUMS \
+              --title "$TAG" \
+              --notes-file notes.md \
+              --verify-tag
+          fi
