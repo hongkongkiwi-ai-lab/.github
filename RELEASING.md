@@ -83,3 +83,22 @@ Protected skill repos require PRs (signed commits + required checks); use a bran
 
 - `musl`: most skills/MCPs and pure-rustls crates (`no-shameless-promotion`, `commandcode-fleet`, `zcode-smart-proxy` Rust, `hongkong-*` except WSD).
 - `gnu`: `cookie-bridge`, `codex-as-api` (native-tls), `hongkong-wsd-skill` (native-tls).
+
+## Public agent skills
+
+Use the [public skill catalog](SKILLS.md) and keep each skill in a single source directory. For new skills, prefer `skills/<name>/SKILL.md`. Existing root and `.agents/skills/<name>` layouts are supported. Quote YAML descriptions containing colons. Document any separate CLI installation in the skill and README.
+
+To include a standalone archive, add a sibling job to the Rust release caller and make the release job depend on it with `needs: skill`. Preserve any existing dependencies. Use the same tag input for both jobs. For example, a tag push can use the following job.
+
+```yaml
+  skill:
+    uses: hongkongkiwi-ai-lab/.github/.github/workflows/package-skill.yml@main
+    with:
+      skill: example
+      directory: skills/example
+      ref: ${{ github.ref_name }}
+```
+
+The job only runs in public repositories. It packages the instructions, license and optional scripts, references and assets. It verifies a local installation in an isolated directory with telemetry disabled. Review the archive contents before release, especially when packaging a root skill. The Rust publisher includes the archive in SHA256SUMS. Avoid adding a second packaging job if one already exists.
+
+After merging, verify a real installation from the public default branch and compare the installed SKILL.md with the source. Check the directory page before announcing a listing. Skills.sh discovers public installs, while SkillsMP indexes GitHub independently. Neither service guarantees immediate indexing.

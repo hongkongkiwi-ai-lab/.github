@@ -1,0 +1,67 @@
+name: Package a public agent skill
+on:
+  workflow_call:
+    inputs:
+      skill:
+        description: Skill name in the frontmatter
+        required: true
+        type: string
+      directory:
+        description: Directory containing SKILL.md
+        required: true
+        type: string
+      ref:
+        description: Commit or tag to package
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Package and verify an isolated Codex installation
+        shell: bash
+        env:
+          SKILL: ${{ inputs.skill }}
+          DIRECTORY: ${{ inputs.directory }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          [[ "$SKILL" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+          [[ "$REF" =~ ^[a-zA-Z0-9_.+-]+$ ]]
+          source_dir=$(realpath "$DIRECTORY")
+          [[ "$source_dir/" == "$GITHUB_WORKSPACE/"* ]]
+          stage=$(mktemp -d)
+          mkdir "$stage/$SKILL"
+          for item in SKILL.md LICENSE scripts references assets; do
+            if [[ -e "$source_dir/$item" ]]; then
+              cp -R "$source_dir/$item" "$stage/$SKILL/"
+            fi
+          done
+          test -s "$stage/$SKILL/SKILL.md"
+          test -z "$(find "$stage" -type l -print -quit)"
+          if [[ -f LICENSE && ! -L LICENSE && ! -e "$stage/$SKILL/LICENSE" ]]; then
+            cp LICENSE "$stage/$SKILL/"
+          fi
+          tar -czf "$SKILL-$REF-skill.tar.gz" -C "$stage" "$SKILL"
+          HOME=$(mktemp -d)
+          export HOME
+          export CODEX_HOME="$HOME/.codex" XDG_CONFIG_HOME="$HOME/.config"
+          cd "$HOME"
+          npx --yes skills@1.11.0 add "$stage/$SKILL" --skill "$SKILL" -a codex -y --no-config --no-telemetry
+          cmp "$source_dir/SKILL.md" ".agents/skills/$SKILL/SKILL.md"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.skill }}-skill
+          path: ${{ inputs.skill }}-*-skill.tar.gz
+          if-no-files-found: error
+          retention-days: 1
