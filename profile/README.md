@@ -9,7 +9,7 @@
 [![Rust](https://img.shields.io/badge/rust-1.89%2B-dea584?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![License](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)](https://github.com/hongkong-ai-labs/awesome-hongkong/blob/main/LICENSE)
 
-[Browse the full index](https://github.com/hongkong-ai-labs/awesome-hongkong) · [All repositories](https://github.com/orgs/hongkong-ai-labs/repositories)
+[Install agent skills](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/SKILLS.md) · [Browse the full index](https://github.com/hongkong-ai-labs/awesome-hongkong) · [All repositories](https://github.com/orgs/hongkong-ai-labs/repositories)
 
 </div>
 
