@@ -1,78 +1,67 @@
-<div align="center">
+![Hong Kong / Open source · City and code](readme.svg)
 
-# Hong Kong AI Labs
+# Hongkongkiwi AI Lab
 
-**Official Hong Kong data, ready for agents.** Rust CLIs, MCP servers and agent skills for the city's flights, transport, weather, air quality, food, culture and racing.
+**Open tools for Hong Kong and the agents on your computer.** Check a ferry before leaving home, compare tabs in your browser or hand work to another coding agent.
 
-[![Index](https://img.shields.io/badge/index-awesome--hongkong-0f766e?style=flat-square)](https://github.com/hongkong-ai-labs/awesome-hongkong)
-[![MCP](https://img.shields.io/badge/protocol-MCP-5b21b6?style=flat-square)](https://modelcontextprotocol.io)
-[![Rust](https://img.shields.io/badge/rust-1.89%2B-dea584?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![License](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)](https://github.com/hongkong-ai-labs/awesome-hongkong/blob/main/LICENSE)
+[Hong Kong field guide](https://github.com/hongkongkiwi-ai-lab/awesome-hongkong) · [Install agent skills](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/SKILLS.md) · [Homebrew formulas](https://github.com/hongkongkiwi-ai-lab/homebrew-tap#formulas) · [All repositories](https://github.com/orgs/hongkongkiwi-ai-lab/repositories)
 
-[Install agent skills](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/SKILLS.md) · [Browse the full index](https://github.com/hongkong-ai-labs/awesome-hongkong) · [All repositories](https://github.com/orgs/hongkong-ai-labs/repositories)
+## Start in Hong Kong
 
-</div>
+[Awesome Hong Kong](https://github.com/hongkongkiwi-ai-lab/awesome-hongkong) brings together twelve public projects. Each one has a terminal command, an agent skill and a Model Context Protocol (MCP) server.
 
-## What we build
+| What are you planning? | Projects |
+| --- | --- |
+| Get across town | [Hong Kong MTR](https://github.com/hongkongkiwi-ai-lab/hongkong-mtr-skill) · [Hong Kong Buses](https://github.com/hongkongkiwi-ai-lab/hongkong-bus-skill) · [Hong Kong Ferries](https://github.com/hongkongkiwi-ai-lab/hongkong-ferry-skill) |
+| Catch a flight or cross the border | [Hong Kong Airport](https://github.com/hongkongkiwi-ai-lab/hongkong-airport-skill) · [Hong Kong Cross-Border Travel](https://github.com/hongkongkiwi-ai-lab/hongkong-chinabus-skill) |
+| Spend the day on Ma Wan | [Ma Wan and Park Island](https://github.com/hongkongkiwi-ai-lab/hongkong-pitcl-skill) · [Hong Kong Weather](https://github.com/hongkongkiwi-ai-lab/hongkong-weather-skill) |
+| Go for a swim | [Hong Kong Leisure Facilities](https://github.com/hongkongkiwi-ai-lab/hongkong-lcsd-skill) · [Hong Kong Air Quality](https://github.com/hongkongkiwi-ai-lab/hongkong-pollution-skill) |
+| Find a performance, dinner or a race meeting | [Hong Kong Events](https://github.com/hongkongkiwi-ai-lab/hongkong-events-skill) · [Hong Kong Restaurants](https://github.com/hongkongkiwi-ai-lab/hongkong-restaurant-skill) · [Hong Kong Jockey Club](https://github.com/hongkongkiwi-ai-lab/hongkong-jockeyclub-skill) |
 
-Each repository packages one slice of Hong Kong — flights, trains, buses, ferries, weather, air, food, culture or racing — so an agent can answer from a source instead of a guess.
+**Try a live departures board** with Rust 1.89 or newer.
 
-Every skill is a single Rust binary with three faces:
-
-- **A CLI** for people and scripts, with `--json` and `--csv` output.
-- **An MCP server** over stdio, for Claude, Cursor and other MCP clients.
-- **A `SKILL.md`** that teaches an agent when to call which tool and what the data cannot tell it.
-
-## Skills
-
-| Domain | Repository | Binary | What it covers |
-| --- | --- | --- | --- |
-| Airport | [hongkong-airport-skill](https://github.com/hongkong-ai-labs/hongkong-airport-skill) | `hkia` | Live HKG flights, cancellations, AEL, A-route buses, trip planning, and runway in use from the official CAD ATIS. |
-| MTR | [hongkong-mtr-skill](https://github.com/hongkong-ai-labs/hongkong-mtr-skill) | `mtr-hk` | Line status, delays, next trains, journey planning, fares, Light Rail, MTR Bus and station accessibility. |
-| Buses | [hongkong-bus-skill](https://github.com/hongkong-ai-labs/hongkong-bus-skill) | `hkbus` | KMB/LWB, Citybus, green minibus, NLB and MTR Bus routes, stops and live arrivals. |
-| Cross-border | [hongkong-chinabus-skill](https://github.com/hongkong-ai-labs/hongkong-chinabus-skill) | `hkchinabus` | Border queues, cross-border coaches, China Ferry and Macau Ferry berthings, East Rail and high-speed rail. |
-| Ferries | [hongkong-ferry-skill](https://github.com/hongkong-ai-labs/hongkong-ferry-skill) | `hkferry` | HKKF and Sun Ferry routes, timetables, fares and live ETAs. |
-| Ma Wan | [hongkong-pitcl-skill](https://github.com/hongkong-ai-labs/hongkong-pitcl-skill) | `mawan` | Park Island buses and ferries with timetables, fares and a combined weather/traffic/notice status. |
-| Weather | [hongkong-weather-skill](https://github.com/hongkong-ai-labs/hongkong-weather-skill) | `hkweather` | Observatory readings, district rainfall, UV, warnings, and local and nine-day forecasts. |
-| Air quality | [hongkong-pollution-skill](https://github.com/hongkong-ai-labs/hongkong-pollution-skill) | `hkpollution` | AQHI, pollutants, forecasts, street-level model data and official health advice. |
-| Restaurants | [hongkong-restaurant-skill](https://github.com/hongkong-ai-labs/hongkong-restaurant-skill) | `hkrestaurant` | FEHD licensed restaurants, OpenRice search and nearby Foodpanda delivery. |
-| Events | [hongkong-events-skill](https://github.com/hongkong-ai-labs/hongkong-events-skill) | `hkevents` | LCSD cultural programmes with exact performance dates and venues. |
-| Racing | [hongkong-jockeyclub-skill](https://github.com/hongkong-ai-labs/hongkong-jockeyclub-skill) | `hkjc` | HKJC race meetings, cards, results, odds and Mark Six draws. |
-
-The LCSD and SCAMeter repositories are created but not yet implemented.
-
-## Install
-
-**As an agent skill:**
-
-```bash
-npx skills add hongkong-ai-labs/hongkong-airport-skill
+```sh
+cargo install --git https://github.com/hongkongkiwi-ai-lab/hongkong-airport-skill --locked
+hkia departures --limit 5
 ```
 
-**As an MCP server:**
+The same binary serves an MCP client over stdio with `hkia mcp`. The [airport guide](https://github.com/hongkongkiwi-ai-lab/hongkong-airport-skill#install) covers other installation options.
 
-```json
-{
-  "mcpServers": {
-    "hkia": { "command": "hkia", "args": ["mcp"] }
-  }
-}
-```
+## Browsing and everyday tools
 
-**As a CLI:**
+| Project | What you can do |
+| --- | --- |
+| [qroute](https://github.com/hongkongkiwi-ai-lab/ai-browser-search) | Send an address-bar search to a repository, bookmark or issue tracker using local rules. |
+| [Tea for Three](https://github.com/hongkongkiwi-ai-lab/teaforthree-browser) | Compare tabs in an independent Chromium side panel for T3 Code. |
+| [Cookie Bridge](https://github.com/hongkongkiwi-ai-lab/cookie-bridge) | Preview a site-specific test login transfer between browser profiles you control. |
+| [Audible MCP](https://github.com/hongkongkiwi-ai-lab/audible-mcp) | Check your listening position and export audiobook notes to Markdown. |
 
-```bash
-cargo install --git https://github.com/hongkong-ai-labs/hongkong-airport-skill
-hkia departures --limit 10
-```
+## Coding agents
 
-## Quality
+| Project | What you can do |
+| --- | --- |
+| [Pass the Crumbs](https://github.com/hongkongkiwi-ai-lab/pass-the-crumbs) | Leave notes for the next agent and check whether the files behind a note still match. |
+| [Pi Bridge](https://github.com/hongkongkiwi-ai-lab/pi-bridge) | Start, inspect and steer a Pi coding session from a terminal or MCP client. |
+| [AI Remote Computer](https://github.com/hongkongkiwi-ai-lab/ai-remote-computer) | Give an agent access to a designated remote desktop with per-device permissions. |
+| [Shameless](https://github.com/hongkongkiwi-ai-lab/no-shameless-promotion) | Review AI vendor promotions in Git commits and GitHub posts. |
+| [Command Code Fleet](https://github.com/hongkongkiwi-ai-lab/commandcode-fleet) | Route coding clients across Command Code accounts with session continuity and failover. |
+| [Proxy CLI Helpers](https://github.com/hongkongkiwi-ai-lab/proxy-bin-helpers) | Run a coding CLI through pxpipe with an optional upstream proxy. |
 
-- **319 tests** across the eleven implemented skills, all passing, with `fmt`, `clippy -D warnings`, tests and a locked release build in CI on every `main`.
-- **Provenance over invention**: static facts carry `source` and `checked_on`; when a live feed is unavailable the skill says so, and runway in use is never guessed from wind.
-- **No scraping of closed apps**: only official or public keyless endpoints, and no consumer API means no integration (Keeta, for example).
-- **MIT licensed.**
+## Gateways and infrastructure
 
-## Disclaimer
+| Project | What you can do |
+| --- | --- |
+| [Beacon Gateway](https://github.com/hongkongkiwi-ai-lab/beacongateway) | Share MCP servers across clients with a local Rust gateway or host HTTP tools on Cloudflare Workers. |
+| [Password Manager MCP](https://github.com/hongkongkiwi-ai-lab/password-manager-mcp) | Grant scoped access to 1Password or Bitwarden vault items with approval policies. |
+| [Tailscale MCP](https://github.com/hongkongkiwi-ai-lab/tailscale-mcp-rust) | Inspect devices and routes or review tailnet policy. |
+| [Namecheap Domain Tools](https://github.com/hongkongkiwi-ai-lab/namecheap-domain-tools-mcp) | Review domains and DNS records with separate permissions for changes and purchases. |
 
-These projects are unofficial and are not affiliated with or endorsed by the Hong Kong Airport Authority, MTR, the Transport Department, the Observatory, the Environmental Protection Department, LCSD, HKJC or any transport operator. Confirm anything important with the operator.
+## Install and maintain
+
+- **Install a binary** from the [Hongkongkiwi AI Lab Homebrew Tap](https://github.com/hongkongkiwi-ai-lab/homebrew-tap) on macOS or Linux. It replaces the former taps for [qroute](https://github.com/hongkongkiwi-ai-lab/homebrew-ai-browser-search), [Cookie Bridge](https://github.com/hongkongkiwi-ai-lab/homebrew-cookie-bridge), [Pass the Crumbs](https://github.com/hongkongkiwi-ai-lab/homebrew-pass-the-crumbs) and [RustDesk AI Remote](https://github.com/hongkongkiwi-ai-lab/homebrew-rustdesk-ai-remote).
+- **Add a skill** with the [public skill catalogue](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/SKILLS.md). Each entry links to its instructions and installation command.
+- **Publish a project** with the [shared release and packaging workflows](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/RELEASING.md).
+
+[Hong Kong SCAMeter](https://github.com/hongkongkiwi-ai-lab/hongkong-scameter-skill) is planned. It does not offer a lookup service yet.
+
+These projects are independent of the operators and services they cover. Check the latest operator notice before relying on time-sensitive information.

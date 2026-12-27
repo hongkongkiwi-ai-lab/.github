@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 252" width="1200" height="252" role="img" aria-labelledby="title">
+  <title id="title">City and code · Hong Kong  /  Open source</title>
+  <defs>
+    <linearGradient id="sky"><stop stop-color="#091e29"/><stop offset="1" stop-color="#116768"/></linearGradient>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe393"/><stop offset="1" stop-color="#6df1cb"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="#091e29"/><stop offset=".35" stop-color="#091e29" stop-opacity=".96"/><stop offset=".7" stop-color="#091e29" stop-opacity="0"/></linearGradient>
+    <pattern id="stars" width="139" height="77" patternUnits="userSpaceOnUse">
+      <path fill="white" opacity=".5" d="M22 59h2v2h-2zM101 24h3v3h-3zM110 63h1v1h-1z"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="252" fill="url(#sky)"/>
+  <rect width="1200" height="252" fill="url(#stars)"/>
+  <circle cx="964" cy="136" r="110" fill="url(#sun)"/>
+  <path fill="#116768" d="M460 216 625 146 677 159 771 111 832 155 890 146 972 171 1091 118 1142 131 1200 91V218Z"/>
+  <path fill="#091e29" opacity=".48" d="M415 224 694 167 738 188 826 150 936 195 1008 152 1080 180 1200 139V222Z"/>
+  <g fill="#091e29">
+    <path d="M802 214V112L833 68V214ZM833 214V100L852 125V214ZM905 212V129L918 121V95L924 82 930 95V121L943 129V212ZM1026 215V75Q1026 49 1046 39Q1066 49 1066 75V215Z"/>
+    <path d="M833 68V32M825 81V41M924 84V48M1042 46V33M1050 46V33" stroke="#091e29" stroke-width="3"/>
+    <path d="M803 113 833 149 803 184M832 72 803 113 851 170M833 101V199M1034 58V191M1046 46V197M1058 58V191" fill="none" stroke="#6df1cb" opacity=".62" stroke-width="2"/>
+    <path d="M615 216v-14h18v14Z"/><path d="M635 216v-61h18v61Z"/><path d="M655 216v-42h18v42Z"/><path d="M675 216v-23h18v23Z"/><path d="M695 216v-70h18v70Z"/><path d="M715 216v-51h18v51Z"/><path d="M735 216v-32h18v32Z"/><path d="M755 216v-79h18v79Z"/><path d="M775 216v-60h18v60Z"/><path d="M795 216v-41h18v41Z"/><path d="M815 216v-22h18v22Z"/><path d="M835 216v-69h18v69Z"/><path d="M855 216v-50h18v50Z"/><path d="M875 216v-31h18v31Z"/><path d="M895 216v-78h18v78Z"/><path d="M915 216v-59h18v59Z"/><path d="M935 216v-40h18v40Z"/><path d="M955 216v-21h18v21Z"/><path d="M975 216v-68h18v68Z"/><path d="M995 216v-49h18v49Z"/><path d="M1015 216v-30h18v30Z"/><path d="M1035 216v-77h18v77Z"/><path d="M1055 216v-58h18v58Z"/><path d="M1075 216v-39h18v39Z"/><path d="M1095 216v-20h18v20Z"/><path d="M1115 216v-67h18v67Z"/><path d="M1135 216v-48h18v48Z"/><path d="M1155 216v-29h18v29Z"/><path d="M1175 216v-76h18v76Z"/><path d="M1195 216v-57h18v57Z"/><path d="M1215 216v-38h18v38Z"/>
+  </g>
+  <path stroke="#ffe393" stroke-width="3" opacity=".75" d="M605 202h3M642 201h4M679 200h5M716 199h6M753 198h7M790 197h3M827 196h4M864 195h5M901 194h6M938 193h7M975 192h3M1012 191h4M1049 190h5M1086 189h6M1123 188h7M1160 187h3M1197 186h4M641 201h5M678 200h6M715 201h7M752 198h3M789 199h4M826 192h5M863 197h6M900 194h7M937 201h3M974 184h4M1011 181h5M1048 198h6M1085 189h7M1122 176h3M1159 189h4M1196 202h5M640 201h6M677 200h7M714 197h3M751 198h4M788 201h5M825 200h6M862 199h7M899 194h3M936 191h4M973 196h5M1010 193h6M1047 182h7M1084 189h3M1121 192h4M1158 191h5M1195 186h6M639 201h7M676 200h3M713 199h4M750 198h5M787 193h6M824 196h7M861 201h3M898 194h4M935 199h5"/>
+  <path fill="#091e29" d="M0 208H1200V252H0Z"/>
+  <path stroke="#6df1cb" opacity=".55" stroke-width="2" d="M545 212h6M648 229h25M751 246h44M854 223h23M957 240h42M1060 217h21M1163 234h40M584 251h19M687 228h38M790 245h17M893 222h36M996 239h15M1099 216h34M1202 233h13M623 250h32M726 227h11M829 244h30M932 221h9M1035 238h28M1138 215h7M559 232h26M662 249h45M765 226h24M868 243h43M971 220h22M1074 237h41M1177 214h20M598 231h39M701 248h18M804 225h37M907 242h16M1010 219h35M1113 236h14M1216 213h33M637 230h12M740 247h31M843 224h10M946 241h29M1049 218h8M1152 235h27M573 212h6M676 229h25"/>
+  <path fill="#ffe393" d="M882 222H988L974 230H892ZM896 217V207H970V217ZM905 203V196H960V203Z"/>
+  <path stroke="#091e29" stroke-width="4" d="M904 213h60M911 200h43" stroke-dasharray="5 4"/>
+  <path stroke="#091e29" fill="none" stroke-width="3.5" d="M864 78q8 0 12 7q4-7 12-7M899 53q6 0 9 5q3-5 9-5"/>
+  <rect width="1200" height="252" fill="url(#fade)"/>
+  <g fill="#6df1cb">
+    <path d="M62 84l14-26h11L73 84zm18 0 14-26h11L91 84z"/>
+    <text x="124" y="78" font-family="Menlo,Consolas,monospace" font-size="21" font-weight="bold" letter-spacing="3">HONG KONG  /  OPEN SOURCE</text>
+  </g>
+  <text x="59" y="178" font-family="Arial,Helvetica,sans-serif" font-weight="bold" letter-spacing="-2" font-size="81" fill="#fffaf1">City and code</text>
+</svg>
