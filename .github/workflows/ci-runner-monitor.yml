@@ -1,0 +1,96 @@
+name: CI Runner Billing Monitor
+
+on:
+  schedule:
+    # Check hourly (public repo = free GitHub Actions minutes)
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto (check billing), ubuntu-latest, or instantcompute-medium"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - ubuntu-latest
+          - instantcompute-medium
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-runner-billing-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.ORG_BILLING_MONITOR_TOKEN }}
+      ORG: hongkongkiwi-ai-lab
+      THRESHOLD: ${{ vars.CI_MINUTES_THRESHOLD || '1800' }}
+      FALLBACK_RUNNER: ${{ vars.CI_RUNNER_FALLBACK || 'instantcompute-medium' }}
+      CURRENT_RUNNER: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+      MODE: ${{ inputs.mode || 'auto' }}
+    steps:
+      - name: Check token
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::warning::ORG_BILLING_MONITOR_TOKEN secret is not set on ${ORG}/.github. Add a fine-grained PAT for ${ORG} with Organization permissions: Actions variables (Read & write) and Administration/Billing (Read)."
+            exit 0
+          fi
+
+      - name: Evaluate private Actions minutes and update CI_RUNNER
+        if: env.GH_TOKEN != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ "${MODE}" != "auto" ]; then
+            target="${MODE}"
+            reason="manual dispatch override (${MODE})"
+          else
+            year=$(date -u +%Y)
+            month=$(date -u +%-m)
+
+            priv_repos=$(gh api "orgs/${ORG}/repos" --paginate --jq '[.[] | select(.private == true) | .name]')
+            usage_json=$(gh api "orgs/${ORG}/settings/billing/usage?year=${year}&month=${month}&product=actions")
+
+            private_mins=$(jq -r --argjson priv "${priv_repos}" '
+              [.usageItems[] | select(.unitType == "Minutes" and (.repositoryName as $r | $priv | index($r))) | .quantity]
+              | add // 0 | floor
+            ' <<< "${usage_json}")
+
+            echo "Private Actions minutes (${year}-${month}): ${private_mins} / ${THRESHOLD}"
+
+            if [ "${private_mins}" -ge "${THRESHOLD}" ]; then
+              target="${FALLBACK_RUNNER}"
+              reason="private minutes ${private_mins} >= threshold ${THRESHOLD}"
+            else
+              target="ubuntu-latest"
+              reason="private minutes ${private_mins} < threshold ${THRESHOLD}"
+            fi
+          fi
+
+          echo "Current CI_RUNNER: ${CURRENT_RUNNER}"
+          echo "Target  CI_RUNNER: ${target} (${reason})"
+
+          if [ "${CURRENT_RUNNER}" != "${target}" ]; then
+            gh api --method PATCH "orgs/${ORG}/actions/variables/CI_RUNNER" \
+              -f name="CI_RUNNER" \
+              -f value="${target}" \
+              -f visibility="all"
+            echo "Updated org variable CI_RUNNER: ${CURRENT_RUNNER} -> ${target}"
+          else
+            echo "CI_RUNNER unchanged (${target})"
+          fi
+
+          {
+            echo "### CI Runner Billing Monitor"
+            echo "- **Org:** \`${ORG}\`"
+            echo "- **Reason:** ${reason}"
+            echo "- **Previous \`CI_RUNNER\`:** \`${CURRENT_RUNNER}\`"
+            echo "- **Active \`CI_RUNNER\`:** \`${target}\`"
+          } >> "${GITHUB_STEP_SUMMARY}"
