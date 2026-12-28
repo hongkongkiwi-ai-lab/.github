@@ -58,8 +58,15 @@ jobs:
             priv_repos=$(gh api "orgs/${ORG}/repos" --paginate --jq '[.[] | select(.private == true) | .name]')
             usage_json=$(gh api "orgs/${ORG}/settings/billing/usage?year=${year}&month=${month}&product=actions")
 
+            # GitHub free-tier minute multipliers: Linux 1x, Windows 2x, macOS 10x
             private_mins=$(jq -r --argjson priv "${priv_repos}" '
-              [.usageItems[] | select(.unitType == "Minutes" and (.repositoryName as $r | $priv | index($r))) | .quantity]
+              [.usageItems[]
+               | select(.unitType == "Minutes" and (.repositoryName as $r | $priv | index($r)))
+               | .quantity * (
+                   if (.sku | test("macOS"; "i")) then 10
+                   elif (.sku | test("Windows"; "i")) then 2
+                   else 1 end
+                 )]
               | add // 0 | floor
             ' <<< "${usage_json}")
 
