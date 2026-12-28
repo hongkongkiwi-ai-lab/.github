@@ -19,7 +19,7 @@ permissions:
 jobs:
   package:
     if: github.event.repository.visibility == 'public'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:

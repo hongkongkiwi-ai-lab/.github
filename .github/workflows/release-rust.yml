@@ -66,7 +66,7 @@ env:
 jobs:
   meta:
     name: verify release metadata
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
@@ -299,7 +299,7 @@ jobs:
     name: publish release
     needs: [meta, build]
     if: ${{ inputs.publish }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: write
