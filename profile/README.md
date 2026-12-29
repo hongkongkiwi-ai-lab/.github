@@ -8,24 +8,24 @@
 
 ## Start in Hong Kong
 
-[Awesome Hong Kong](https://github.com/hongkongkiwi-ai-lab/awesome-hongkong) brings together twelve public projects. Each one has a terminal command, an agent skill and a Model Context Protocol (MCP) server.
+[Awesome Hong Kong](https://github.com/hongkongkiwi-ai-lab/awesome-hongkong) and the [Hong Kong MCP monorepo](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp) bring together twelve public projects. Each one has a terminal command, an agent skill and a Model Context Protocol (MCP) server.
 
 | What are you planning? | Projects |
 | --- | --- |
-| Get across town | [Hong Kong MTR](https://github.com/hongkongkiwi-ai-lab/hongkong-mtr-skill) · [Hong Kong Buses](https://github.com/hongkongkiwi-ai-lab/hongkong-bus-skill) · [Hong Kong Ferries](https://github.com/hongkongkiwi-ai-lab/hongkong-ferry-skill) |
-| Catch a flight or cross the border | [Hong Kong Airport](https://github.com/hongkongkiwi-ai-lab/hongkong-airport-skill) · [Hong Kong Cross-Border Travel](https://github.com/hongkongkiwi-ai-lab/hongkong-chinabus-skill) |
-| Spend the day on Ma Wan | [Ma Wan and Park Island](https://github.com/hongkongkiwi-ai-lab/hongkong-pitcl-skill) · [Hong Kong Weather](https://github.com/hongkongkiwi-ai-lab/hongkong-weather-skill) |
-| Go for a swim | [Hong Kong Leisure Facilities](https://github.com/hongkongkiwi-ai-lab/hongkong-lcsd-skill) · [Hong Kong Air Quality](https://github.com/hongkongkiwi-ai-lab/hongkong-pollution-skill) |
-| Find a performance, dinner or a race meeting | [Hong Kong Events](https://github.com/hongkongkiwi-ai-lab/hongkong-events-skill) · [Hong Kong Restaurants](https://github.com/hongkongkiwi-ai-lab/hongkong-restaurant-skill) · [Hong Kong Jockey Club](https://github.com/hongkongkiwi-ai-lab/hongkong-jockeyclub-skill) |
+| Get across town | [Hong Kong MTR](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/mtr) · [Hong Kong Buses](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/bus) · [Hong Kong Ferries](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/ferry) |
+| Catch a flight or cross the border | [Hong Kong Airport](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/airport) · [Hong Kong Cross-Border Travel](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/chinabus) |
+| Spend the day on Ma Wan | [Ma Wan and Park Island](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/pitcl) · [Hong Kong Weather](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/weather) |
+| Go for a swim | [Hong Kong Leisure Facilities](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/lcsd) · [Hong Kong Air Quality](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/pollution) |
+| Find a performance, dinner or a race meeting | [Hong Kong Events](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/events) · [Hong Kong Restaurants](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/restaurant) · [Hong Kong Jockey Club](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/jockeyclub) |
 
 **Try a live departures board** with Rust 1.89 or newer.
 
 ```sh
-cargo install --git https://github.com/hongkongkiwi-ai-lab/hongkong-airport-skill --locked
+cargo install --git https://github.com/hongkongkiwi-ai-lab/hongkong-mcp hongkong-airport-skill --locked
 hkia departures --limit 5
 ```
 
-The same binary serves an MCP client over stdio with `hkia mcp`. The [airport guide](https://github.com/hongkongkiwi-ai-lab/hongkong-airport-skill#install) covers other installation options.
+The same binary serves an MCP client over stdio with `hkia mcp`. The [airport guide](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/crates/airport#install) covers other installation options.
 
 ## Browsing and everyday tools
 
@@ -62,6 +62,6 @@ The same binary serves an MCP client over stdio with `hkia mcp`. The [airport gu
 - **Add a skill** with the [public skill catalogue](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/SKILLS.md). Each entry links to its instructions and installation command.
 - **Publish a project** with the [shared release and packaging workflows](https://github.com/hongkongkiwi-ai-lab/.github/blob/main/RELEASING.md).
 
-[Hong Kong SCAMeter](https://github.com/hongkongkiwi-ai-lab/hongkong-scameter-skill) is planned. It does not offer a lookup service yet.
+[Hong Kong SCAMeter](https://github.com/hongkongkiwi-ai-lab/hongkong-mcp/tree/main/docs/scameter) is planned. It does not offer a lookup service yet.
 
 These projects are independent of the operators and services they cover. Check the latest operator notice before relying on time-sensitive information.
