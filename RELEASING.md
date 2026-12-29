@@ -81,8 +81,8 @@ Protected skill repos require PRs (signed commits + required checks); use a bran
 
 ### Linux libc choices in the org
 
-- `musl`: most skills/MCPs and pure-rustls crates (`no-shameless-promotion`, `commandcode-fleet`, `zcode-smart-proxy` Rust, `hongkong-*` except WSD).
-- `gnu`: `cookie-bridge`, `codex-as-api` (native-tls), `hongkong-wsd-skill` (native-tls).
+- `musl`: most skills/MCPs and pure-rustls crates (`no-shameless-promotion`, `commandcode-fleet`, `zcode-smart-proxy` Rust, `hongkong-mcp`, and `hongkong-retail-mcp` except `crates/wsd`).
+- `gnu`: `cookie-bridge`, `codex-as-api` (native-tls), `hongkong-retail-mcp` (`crates/wsd`, native-tls).
 
 ## Public agent skills
 
